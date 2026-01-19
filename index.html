@@ -26,6 +26,8 @@
             align-items: center;
             justify-content: center;
             min-height: 100vh;
+            /* 使用 dvh 解決手機瀏覽器網址列遮擋問題 */
+            min-height: 100dvh; 
             user-select: none;
             overflow: hidden;
             touch-action: none; /* 防止手機上下拉動 */
@@ -43,12 +45,11 @@
             display: flex;
             flex-direction: column;
             height: 100vh;
-            max-height: 95vh;
+            height: 100dvh; /* 關鍵修正 */
         }
 
         @media (max-width: 768px) {
             #main-container {
-                max-height: 100vh;
                 border-radius: 0;
             }
         }
@@ -56,7 +57,8 @@
         /* 遊戲畫布區域 - 草地風格 */
         #game-area {
             width: 100%;
-            flex: 1; /* 自動填滿剩餘空間 */
+            flex: 1; /* 自動填滿剩餘空間，但允許被壓縮 */
+            min-height: 0; /* 關鍵：允許 Flex 子元素縮小 */
             background: linear-gradient(to bottom, #86efac, #15803d);
             position: relative;
             overflow: hidden;
@@ -82,9 +84,9 @@
             grid-template-rows: repeat(2, 1fr);
             width: 100%;
             height: 100%;
-            padding: 20px;
+            padding: 10px;
             box-sizing: border-box;
-            gap: 10px;
+            gap: 5px;
             align-items: end;
             justify-items: center;
         }
@@ -104,20 +106,22 @@
         .dirt-mound {
             position: absolute;
             bottom: 0;
-            width: 80%;
+            width: 85%;
             max-width: 140px;
-            height: 40px;
+            height: 35%;
+            max-height: 40px;
             background: #3f2c22;
             border-radius: 50% 50% 0 0;
             box-shadow: 0 5px 0 #281b16 inset, 0 5px 10px rgba(0,0,0,0.3);
-            z-index: 10; /* 確保遮住地鼠下半身，但不遮住上半身 */
+            z-index: 10;
         }
         .dirt-back {
             position: absolute;
             bottom: 10px;
-            width: 70%;
+            width: 75%;
             max-width: 120px;
-            height: 30px;
+            height: 25%;
+            max-height: 30px;
             background: #1a120e;
             border-radius: 50%;
             z-index: 0;
@@ -126,32 +130,34 @@
         /* 地鼠本體 - 修正高度與位置 */
         .mole {
             position: absolute;
-            bottom: 10px; /* 提高起始位置 */
+            bottom: 5%; 
             width: 100%;
-            height: 100%; /* 增加容器高度 */
+            height: 90%; 
             max-height: 220px;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: flex-end;
-            z-index: 5; /* 位於 dirt-back 之上，dirt-mound 之下 */
-            transform: translateY(100%); /* 初始隱藏在洞下 */
+            z-index: 5; 
+            transform: translateY(100%); 
             transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
             pointer-events: none;
         }
 
-        /* 探頭時的位置 */
-        .mole.up { 
-            transform: translateY(0); 
-        }
+        .mole.up { transform: translateY(0); }
         
         .mole-body {
-            font-size: 70px; /* 加大角色 */
+            font-size: 14vh; /* 使用 viewport height 讓地鼠大小隨螢幕調整 */
+            max-font-size: 70px;
             line-height: 0.8;
             filter: drop-shadow(0 5px 5px rgba(0,0,0,0.3));
             z-index: 5;
             position: relative;
-            top: 10px; /* 微調與泥土的接合 */
+            top: 10px;
+        }
+        
+        @media (min-width: 768px) {
+            .mole-body { font-size: 70px; }
         }
 
         /* 地鼠頭上的答案牌 (舉牌效果) */
@@ -160,20 +166,24 @@
             background: #fcd34d;
             border: 3px solid #78350f;
             color: #451a03;
-            padding: 5px 12px;
-            border-radius: 8px;
+            padding: 4px 8px;
+            border-radius: 6px;
             font-weight: 900;
-            font-size: 22px;
-            margin-bottom: 15px; /* 增加與頭部的距離，露出木棍 */
+            font-size: 18px; /* 手機字體稍小 */
+            margin-bottom: 5px;
             z-index: 6;
             box-shadow: 0 4px 0 rgba(0,0,0,0.2);
             white-space: nowrap;
-            max-width: 140px;
+            max-width: 120px;
             overflow: hidden;
             text-overflow: ellipsis;
             text-align: center;
             transform-origin: bottom center;
             animation: sign-sway 2s infinite ease-in-out;
+        }
+        
+        @media (min-width: 768px) {
+            .mole-sign { font-size: 22px; max-width: 140px; }
         }
 
         /* 牌子的木棍 */
@@ -183,11 +193,15 @@
             top: 95%; 
             left: 50%;
             transform: translateX(-50%);
-            width: 8px;
-            height: 35px; /* 加長棍子 */
+            width: 6px;
+            height: 20px; /* 手機版短一點 */
             background: #78350f;
             z-index: -1;
             border-radius: 0 0 4px 4px;
+        }
+        
+        @media (min-width: 768px) {
+            .mole-sign::after { height: 35px; width: 8px; }
         }
 
         @keyframes sign-sway {
@@ -195,20 +209,17 @@
             50% { transform: rotate(5deg); }
         }
         
-        /* 雜物 (無牌子，無棍子) */
+        /* 雜物 */
         .mole-sign.trash {
             background: transparent;
             border: none;
             box-shadow: none;
-            font-size: 50px;
+            font-size: 40px;
             margin-bottom: 0;
             animation: none;
             padding: 0;
         }
-        
-        .mole-sign.trash::after {
-            display: none;
-        }
+        .mole-sign.trash::after { display: none; }
 
         /* 木槌游標 */
         #hammer-cursor {
@@ -221,14 +232,11 @@
             transition: transform 0.05s;
             filter: drop-shadow(4px 4px 6px rgba(0,0,0,0.4));
             transform: rotate(-20deg) translate(-10%, -10%);
-            display: none; /* 預設隱藏，有滑鼠移動才顯示 */
+            display: none; 
         }
-        
-        #hammer-cursor.active {
-            transform: rotate(-70deg) translate(-10%, -10%);
-        }
+        #hammer-cursor.active { transform: rotate(-70deg) translate(-10%, -10%); }
 
-        /* 底部控制區 */
+        /* 底部控制區 - 修正高度 */
         #bottom-panel {
             background-color: var(--panel-bg);
             color: white;
@@ -238,8 +246,10 @@
             gap: 8px;
             box-sizing: border-box;
             border-top: 4px solid #334155;
-            min-height: 180px;
-            max-height: 40vh;
+            /* 讓底部可以捲動，但不佔據過多遊戲畫面 */
+            height: auto;
+            max-height: 40dvh; 
+            flex-shrink: 0;
         }
 
         /* 題目文字 */
@@ -247,14 +257,14 @@
             background: rgba(255,255,255,0.1);
             padding: 8px;
             border-radius: 8px;
-            min-height: 50px;
-            max-height: 80px;
+            min-height: 40px;
+            max-height: 70px;
             overflow-y: auto;
             display: flex;
             align-items: center;
             justify-content: center;
             text-align: center;
-            font-size: 18px;
+            font-size: 16px;
             font-weight: bold;
             color: #fbbf24;
             line-height: 1.3;
@@ -262,12 +272,13 @@
             word-break: break-word;
         }
 
-        /* 選項容器 */
+        /* 選項容器 - 確保有足夠高度顯示 */
         #options-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: 8px;
-            overflow-y: auto;
+            overflow-y: auto; /* 允許內部捲動 */
+            padding-bottom: 5px;
         }
 
         /* 單個選項 */
@@ -279,16 +290,16 @@
             border-radius: 8px;
             padding: 5px;
             font-size: 14px;
-            min-height: 35px;
+            min-height: 40px; /* 增加最小高度確保易讀 */
         }
         
         .option-key {
             background: #f43f5e;
             color: white;
-            width: 20px; height: 20px;
+            width: 24px; height: 24px;
             border-radius: 50%;
             text-align: center;
-            line-height: 20px;
+            line-height: 24px;
             font-weight: bold;
             margin-right: 8px;
             flex-shrink: 0;
@@ -324,57 +335,46 @@
             font-weight: 900;
             box-shadow: 0 4px 0 #854d0e;
             margin-top: 15px;
-            width: 80%;
+            width: 90%;
             max-width: 300px;
+            -webkit-tap-highlight-color: transparent;
         }
         .btn:active { transform: translateY(4px); box-shadow: none; }
         .btn-green { background: #22c55e; border-color: #15803d; color: white; box-shadow: 0 4px 0 #14532d; }
         .btn-blue { background: #3b82f6; border-color: #1e40af; color: white; box-shadow: 0 4px 0 #1e3a8a; }
 
-        /* 資訊面板 (計時 & 音樂) */
+        /* 資訊面板 */
         #info-bar {
             position: absolute;
-            top: 10px;
-            left: 0;
-            width: 100%;
-            display: flex;
-            justify-content: space-between;
-            padding: 0 15px;
-            box-sizing: border-box;
-            z-index: 20;
-            pointer-events: none; /* 讓點擊穿透 */
+            top: 10px; left: 0; width: 100%;
+            display: flex; justify-content: space-between;
+            padding: 0 10px; box-sizing: border-box;
+            z-index: 20; pointer-events: none;
         }
 
         .info-badge {
             background: rgba(0,0,0,0.6);
             color: #fbbf24;
-            padding: 5px 15px;
+            padding: 4px 10px;
             border-radius: 20px;
             font-weight: bold;
             font-family: monospace;
-            font-size: 16px;
+            font-size: 14px;
             pointer-events: auto;
             border: 1px solid rgba(255,255,255,0.2);
         }
 
-        #music-toggle { cursor: pointer; }
-
         /* 訊息彈窗 */
         #msg-popup {
-            position: absolute;
-            top: 50%; left: 50%;
+            position: absolute; top: 50%; left: 50%;
             transform: translate(-50%, -50%) scale(0);
-            font-size: 48px;
-            font-weight: 900;
+            font-size: 40px; font-weight: 900;
             text-shadow: 3px 3px 0 rgba(0,0,0,0.5);
-            pointer-events: none;
-            z-index: 60;
-            transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            white-space: nowrap;
+            pointer-events: none; z-index: 60;
+            transition: transform 0.2s; white-space: nowrap;
         }
 
-        /* 震動特效 */
-        .shake { animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both; }
+        .shake { animation: shake 0.4s both; }
         @keyframes shake {
             10%, 90% { transform: translate3d(-2px, 0, 0); }
             20%, 80% { transform: translate3d(4px, 0, 0); }
@@ -382,19 +382,25 @@
             40%, 60% { transform: translate3d(6px, 0, 0); }
         }
 
-        /* 地鼠被打到的特效 */
         .mole.hit .mole-body {
-            filter: brightness(2) sepia(1) hue-rotate(-50deg) saturate(5); /* 閃白紅 */
+            filter: brightness(2) sepia(1) hue-rotate(-50deg) saturate(5);
             transform: scale(0.9) translateY(20px);
         }
 
-        /* QR Scanner Modal */
+        /* QR Scanner Modal - RWD 修正 */
         #qr-modal {
             position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.9); z-index: 200;
+            background: rgba(0,0,0,0.95); z-index: 200;
             display: flex; flex-direction: column; align-items: center; justify-content: center;
+            padding: 20px; box-sizing: border-box;
         }
-        #reader { width: 300px; max-width: 90%; background: white; border-radius: 8px; padding: 10px; }
+        #reader { 
+            width: 100%; 
+            max-width: 400px; 
+            background: white; 
+            border-radius: 8px; 
+            overflow: hidden;
+        }
         .close-btn { margin-top: 20px; background: #ef4444; color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-weight: bold; }
 
     </style>
@@ -403,26 +409,18 @@
 
 <div id="main-container">
     
-    <!-- 🎵 音效資源 (檔名與您上傳的一致) -->
-    <audio id="bgm-audio" loop>
-        <source src="陸行鳥之歌.mp3" type="audio/mpeg">
-    </audio>
-    <audio id="victory-audio">
-        <source src="太空戰士勝利之歌.mp3" type="audio/mpeg">
-    </audio>
-    <audio id="coin-audio">
-        <source src="吃金幣.mp3" type="audio/mpeg">
-    </audio>
-    <audio id="gameover-audio">
-        <source src="Game Over.mp3" type="audio/mpeg">
-    </audio>
+    <!-- 🎵 音效資源 -->
+    <audio id="bgm-audio" loop preload="auto"><source src="陸行鳥之歌.mp3" type="audio/mpeg"></audio>
+    <audio id="victory-audio" preload="auto"><source src="太空戰士勝利之歌.mp3" type="audio/mpeg"></audio>
+    <audio id="coin-audio" preload="auto"><source src="吃金幣.mp3" type="audio/mpeg"></audio>
+    <audio id="gameover-audio" preload="auto"><source src="Game Over.mp3" type="audio/mpeg"></audio>
 
     <!-- 遊戲畫布 -->
     <div id="game-area">
         <canvas id="fireworks-canvas"></canvas>
         
         <div id="info-bar">
-            <div id="music-toggle" class="info-badge" onclick="toggleAudio()">🎵 BGM: ON</div>
+            <div id="music-toggle" class="info-badge" onclick="toggleAudio()">🎵 音樂: ON</div>
             <div class="info-badge">⏱️ <span id="timer-text">0.0</span>s</div>
             <div class="info-badge">Lv: <span id="score-text">0/0</span></div>
         </div>
@@ -449,31 +447,29 @@
 
         <!-- MENU -->
         <div id="screen-menu" class="overlay">
-            <h1 style="color:#fbbf24; font-size: 32px; margin-bottom: 5px; text-shadow: 2px 2px #78350f;">FINAL MOLE FANTASY</h1>
-            <p style="color:#cbd5e1; font-size: 14px; margin-bottom: 20px;">擊打正確答案，避開炸彈！</p>
+            <h1 style="color:#fbbf24; font-size: 28px; margin-bottom: 5px; text-shadow: 2px 2px #78350f;">FINAL MOLE FANTASY</h1>
+            <p style="color:#cbd5e1; font-size: 14px; margin-bottom: 20px;">點擊正確地鼠，避開炸彈！</p>
             
-            <!-- 檔案上傳 -->
             <input type="file" id="file-input" accept=".xlsx" style="display:none" onchange="handleFileUpload(this)">
-            <button class="btn btn-green" onclick="document.getElementById('file-input').click()">📂 上傳 Excel 題庫</button>
+            <button class="btn btn-green" onclick="unlockAudioAndAction('file')">📂 上傳 Excel 題庫</button>
+            <button class="btn btn-blue" onclick="unlockAudioAndAction('qr')">📷 掃描 QR Code</button>
             
-            <!-- QR Code 掃描 -->
-            <button class="btn btn-blue" onclick="openQrScanner()">📷 掃描 QR Code 匯入</button>
-            
-            <p style="color:#94a3b8; font-size: 12px; margin-top: 15px;">Excel 格式：A欄題目 | B欄正解 | C-E欄誤導</p>
+            <p style="color:#94a3b8; font-size: 12px; margin-top: 15px;">※ 手機掃碼需在 HTTPS/Localhost 下執行</p>
         </div>
 
         <!-- QR Scanner Modal -->
         <div id="qr-modal" class="hidden">
-            <h3 style="color:white; margin-bottom:10px;">請掃描題目 JSON QR Code</h3>
+            <h3 style="color:white; margin-bottom:10px; font-size: 18px;">掃描 JSON QR Code</h3>
             <div id="reader"></div>
+            <div id="qr-error-msg" style="color: #fca5a5; font-size: 12px; margin-top: 5px; text-align: center;"></div>
             <button class="close-btn" onclick="closeQrScanner()">關閉 / 取消</button>
         </div>
 
         <!-- FINISH SCREEN -->
         <div id="screen-finish" class="overlay hidden">
             <div style="font-size:60px; animation: bounce 1s infinite;">🏆</div>
-            <h2 style="color:#fbbf24; font-size: 36px; text-shadow: 0 0 10px orange;">QUEST CLEAR!</h2>
-            <p style="font-size: 20px; color: white;">通關時間：<span id="final-time" style="color:#4ade80; font-weight:bold;">0.00</span> 秒</p>
+            <h2 style="color:#fbbf24; font-size: 32px; text-shadow: 0 0 10px orange;">QUEST CLEAR!</h2>
+            <p style="font-size: 18px; color: white;">通關時間：<span id="final-time" style="color:#4ade80; font-weight:bold;">0.00</span> 秒</p>
             <button class="btn" onclick="location.reload()">🔄 再玩一次</button>
         </div>
         
@@ -498,7 +494,7 @@
     const MIN_PEEP = 800;
     const MAX_PEEP = 1600;
     const POPUP_INTERVAL = 1000;
-    const HIT_RADIUS = 100; // 手機觸控範圍加大
+    const HIT_RADIUS = 100; 
 
     // --- 變數 ---
     let gameState = 'MENU';
@@ -512,11 +508,9 @@
     let startTime = 0;
     let timerInterval;
     
-    // DOM 元素
+    // DOM
     const moles = document.querySelectorAll('.mole');
     const hammer = document.getElementById('hammer-cursor');
-    
-    // 音效
     const bgm = document.getElementById('bgm-audio');
     const vicBgm = document.getElementById('victory-audio');
     const coinSfx = document.getElementById('coin-audio');
@@ -525,44 +519,49 @@
     bgm.volume = 0.4;
     vicBgm.volume = 0.6;
 
-    const trashItems = ['💣', '🌵', '💩']; // 炸彈、仙人掌、大便
+    const trashItems = ['💣', '🌵', '💩'];
 
-    // ------------------------------------
-    // 初始化與輸入控制
-    // ------------------------------------
+    // --- 初始化 ---
     window.onload = function() {
         const gameArea = document.getElementById('game-area');
 
-        // 滑鼠移動 (電腦版)
+        // 滑鼠移動
         gameArea.addEventListener('mousemove', (e) => {
             if (gameState !== 'PLAYING') return;
             hammer.style.display = 'block';
             moveHammer(e.clientX, e.clientY);
         });
 
-        // 點擊/觸控事件
+        // 通用輸入處理
         const handleInput = (clientX, clientY) => {
+            // 如果還沒開始遊戲，點擊任何地方都嘗試解鎖音效
+            if (gameState === 'MENU') {
+                unlockAudioEngine();
+                return;
+            }
+
             if (gameState !== 'PLAYING' || isPaused) return;
             
-            // 移動槌子到點擊位置並揮動
             moveHammer(clientX, clientY);
             hammer.style.display = 'block';
             hammer.classList.add('active');
             setTimeout(() => hammer.classList.remove('active'), 100);
 
-            // 擊中判定
             checkHit(clientX, clientY);
         };
 
-        // 滑鼠點擊
         gameArea.addEventListener('mousedown', (e) => handleInput(e.clientX, e.clientY));
-
-        // 手機觸控
+        
+        // 手機觸控監聽
         gameArea.addEventListener('touchstart', (e) => {
-            e.preventDefault(); // 防止捲動
+            e.preventDefault(); 
             const touch = e.touches[0];
             handleInput(touch.clientX, touch.clientY);
         }, { passive: false });
+        
+        // 全局點擊解鎖音效 (保險)
+        document.body.addEventListener('touchstart', unlockAudioEngine, { once: true });
+        document.body.addEventListener('click', unlockAudioEngine, { once: true });
     };
 
     function moveHammer(x, y) {
@@ -573,57 +572,82 @@
         hammer.style.top = relY + 'px';
     }
 
-    // ------------------------------------
-    // QR Code 掃描器
-    // ------------------------------------
+    // --- 手機音效解鎖 ---
+    let audioUnlocked = false;
+    function unlockAudioEngine() {
+        if (audioUnlocked) return;
+        const sounds = [bgm, vicBgm, coinSfx, overSfx];
+        sounds.forEach(s => {
+            // 播放一瞬間靜音以解鎖 AudioContext
+            s.muted = true;
+            s.play().then(() => {
+                s.pause();
+                s.currentTime = 0;
+                s.muted = false;
+            }).catch(e => {});
+        });
+        audioUnlocked = true;
+        console.log("Audio Engine Unlocked");
+    }
+
+    // 按鈕觸發動作前先解鎖
+    function unlockAudioAndAction(type) {
+        unlockAudioEngine();
+        if (type === 'file') {
+            document.getElementById('file-input').click();
+        } else if (type === 'qr') {
+            openQrScanner();
+        }
+    }
+
+    // --- QR Scanner ---
     let html5QrcodeScanner = null;
 
     function openQrScanner() {
+        // 檢查環境
+        if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
+            alert("⚠️ 安全限制：手機瀏覽器要求必須在 HTTPS 或 Localhost 環境下才能開啟相機。\n\n請使用「檔案上傳」功能，或將網頁部署至 HTTPS 伺服器。");
+            return;
+        }
+
         document.getElementById('qr-modal').classList.remove('hidden');
+        document.getElementById('qr-error-msg').innerText = "";
         
-        // 確保相機權限與初始化
         if(!html5QrcodeScanner) {
             html5QrcodeScanner = new Html5QrcodeScanner(
-                "reader", { fps: 10, qrbox: 250 }
+                "reader", { fps: 10, qrbox: {width: 250, height: 250} }
             );
             
             html5QrcodeScanner.render((decodedText) => {
                 try {
                     const data = JSON.parse(decodedText);
                     if (Array.isArray(data) && data.length > 0 && data[0].q) {
-                        // 轉換 JSON 格式為遊戲格式
                         allQuestions = data.map(item => ({
                             q: item.q,
                             correct: item.correct,
                             wrongs: item.wrongs || ["錯誤1", "錯誤2"]
                         }));
-                        
                         html5QrcodeScanner.clear();
                         closeQrScanner();
                         initGame();
                     } else {
-                        alert("QR Code 格式錯誤！需為 JSON 題庫格式。");
+                        alert("格式錯誤：QR Code 內容非有效題庫格式。");
                     }
                 } catch (e) {
-                    alert("無法解析 QR Code，請確認是有效的 JSON 文字。");
+                    alert("讀取失敗：無法解析 JSON。");
                 }
-            }, (errorMessage) => {
-                // 掃描中...
+            }, (error) => {
+                // 掃描錯誤通常忽略，但可顯示在介面上
+                // document.getElementById('qr-error-msg').innerText = "偵測中... 請對準 QR Code";
             });
         }
     }
 
     function closeQrScanner() {
         document.getElementById('qr-modal').classList.add('hidden');
-        if(html5QrcodeScanner) {
-            // 重新整理頁面可能更乾淨，或者這裡可以嘗試暫停
-            // html5QrcodeScanner.clear(); // 這裡不清除以免下次開啟出錯，簡單隱藏即可
-        }
     }
 
-    // ------------------------------------
-    // 檔案處理 (Excel)
-    // ------------------------------------
+    // --- Excel 處理 ---
     function handleFileUpload(input) {
         const file = input.files[0];
         if (!file) return;
@@ -639,7 +663,7 @@
                 allQuestions = [];
                 for (let i = 1; i < rows.length; i++) {
                     const r = rows[i];
-                    if (r[1]) { // B欄有答案
+                    if (r[1]) {
                         allQuestions.push({
                             q: r[0] || "（題目）",
                             correct: String(r[1]),
@@ -649,7 +673,7 @@
                 }
 
                 if (allQuestions.length > 0) initGame();
-                else alert("Excel 格式錯誤：需有 B 欄正確答案");
+                else alert("Excel 錯誤：需包含 B 欄正確答案");
             } catch (err) {
                 alert("讀取失敗");
             }
@@ -657,23 +681,18 @@
         reader.readAsArrayBuffer(file);
     }
 
-    // ------------------------------------
-    // 遊戲核心邏輯
-    // ------------------------------------
+    // --- 遊戲邏輯 ---
     function initGame() {
         if (allQuestions.length === 0) return;
         
-        // 隨機抽 10 題
         gameQuestions = [...allQuestions].sort(() => Math.random() - 0.5).slice(0, 10);
         currentQIndex = 0;
         gameState = 'PLAYING';
         startTime = Date.now();
         
-        // UI 設定
         document.getElementById('screen-menu').classList.add('hidden');
         document.getElementById('screen-finish').classList.add('hidden');
         
-        // 開始計時與音樂
         if (isMusicOn) bgm.play().catch(()=>{});
         timerInterval = setInterval(updateTimer, 100);
         
@@ -687,7 +706,6 @@
     }
 
     function loadLevel(idx) {
-        // 重置地鼠
         moles.forEach(m => {
             m.classList.remove('up', 'hit');
             clearTimeout(m.timer);
@@ -698,7 +716,6 @@
         document.getElementById('question-display').innerText = `Q${idx+1}: ${qData.q}`;
         document.getElementById('score-text').innerText = `${idx+1}/${gameQuestions.length}`;
 
-        // 選項洗牌
         let pool = [
             { txt: qData.correct, type: 'correct' },
             { txt: qData.wrongs[0] || '-', type: 'wrong' },
@@ -707,7 +724,6 @@
         ];
         pool.sort(() => Math.random() - 0.5);
 
-        // 更新下方顯示板
         const keys = ['A', 'B', 'C', 'D'];
         for(let i=0; i<4; i++) {
             document.getElementById(`opt-${keys[i]}`).innerText = pool[i].txt;
@@ -729,11 +745,10 @@
             return;
         }
 
-        // 設定地鼠內容
         const sign = mole.querySelector('.mole-sign');
         const body = mole.querySelector('.mole-body');
         sign.className = 'mole-sign';
-        body.innerText = '🐹'; // 改為倉鼠
+        body.innerText = '🐹'; 
 
         const rnd = Math.random();
         if (rnd < 0.4) {
@@ -760,7 +775,6 @@
     }
 
     function checkHit(x, y) {
-        // 尋找最近且冒出的地鼠
         let target = null;
         let minDesc = Infinity;
 
@@ -797,7 +811,6 @@
                 showPopup('❌ MISS!', '#ef4444');
                 document.getElementById('main-container').classList.add('shake');
                 setTimeout(() => document.getElementById('main-container').classList.remove('shake'), 500);
-                // 懲罰：時間增加 5 秒? 或者單純重試。這裡選擇暫停一下重試。
                 isPaused = true;
                 setTimeout(() => loadLevel(currentQIndex), 1500);
             }
@@ -810,18 +823,12 @@
         bgm.pause();
         if (isMusicOn) vicBgm.play().catch(()=>{});
 
-        // 顯示結算
         const finalTime = document.getElementById('timer-text').innerText;
         document.getElementById('final-time').innerText = finalTime;
         document.getElementById('screen-finish').classList.remove('hidden');
-        
-        // 施放煙火
         startFireworks();
     }
 
-    // ------------------------------------
-    // 輔助功能
-    // ------------------------------------
     function showPopup(text, color) {
         const el = document.getElementById('msg-popup');
         el.innerText = text;
@@ -832,9 +839,9 @@
 
     function toggleAudio() {
         isMusicOn = !isMusicOn;
-        document.getElementById('music-toggle').innerText = isMusicOn ? "🎵 BGM: ON" : "🎵 BGM: OFF";
+        document.getElementById('music-toggle').innerText = isMusicOn ? "🎵 音樂: ON" : "🎵 音樂: OFF";
         if (isMusicOn) {
-            if (gameState === 'PLAYING') bgm.play();
+            if (gameState === 'PLAYING') bgm.play().catch(()=>{});
         } else {
             bgm.pause();
             vicBgm.pause();
@@ -848,21 +855,19 @@
         audio.play().catch(()=>{});
     }
 
-    // ------------------------------------
-    // 簡易煙火系統 (Canvas)
-    // ------------------------------------
+    // 煙火 (簡化版)
     function startFireworks() {
         const canvas = document.getElementById('fireworks-canvas');
         const ctx = canvas.getContext('2d');
         canvas.width = canvas.offsetWidth;
         canvas.height = canvas.offsetHeight;
-        
         let particles = [];
         const colors = ['#f43f5e', '#3b82f6', '#10b981', '#fbbf24', '#a855f7'];
 
-        function createParticle(x, y) {
-            const count = 30;
-            for (let i = 0; i < count; i++) {
+        const fwInterval = setInterval(() => {
+            const x = Math.random() * canvas.width;
+            const y = Math.random() * canvas.height * 0.5;
+            for (let i = 0; i < 30; i++) {
                 particles.push({
                     x: x, y: y,
                     vx: (Math.random() - 0.5) * 10,
@@ -871,11 +876,6 @@
                     color: colors[Math.floor(Math.random() * colors.length)]
                 });
             }
-        }
-
-        // 自動施放循環
-        const fwInterval = setInterval(() => {
-            createParticle(Math.random() * canvas.width, Math.random() * canvas.height * 0.5);
         }, 800);
 
         function loop() {
@@ -884,32 +884,21 @@
                 ctx.clearRect(0, 0, canvas.width, canvas.height);
                 return;
             }
-            
             ctx.globalCompositeOperation = 'destination-out';
             ctx.fillStyle = 'rgba(0, 0, 0, 0.1)';
             ctx.fillRect(0, 0, canvas.width, canvas.height);
             ctx.globalCompositeOperation = 'lighter';
-
             for (let i = particles.length - 1; i >= 0; i--) {
                 let p = particles[i];
-                p.x += p.vx;
-                p.y += p.vy;
-                p.vy += 0.2; // gravity
-                p.alpha -= 0.02;
-                
-                ctx.fillStyle = p.color;
-                ctx.globalAlpha = p.alpha;
-                ctx.beginPath();
-                ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
-                ctx.fill();
-
+                p.x += p.vx; p.y += p.vy; p.vy += 0.2; p.alpha -= 0.02;
+                ctx.fillStyle = p.color; ctx.globalAlpha = p.alpha;
+                ctx.beginPath(); ctx.arc(p.x, p.y, 4, 0, Math.PI * 2); ctx.fill();
                 if (p.alpha <= 0) particles.splice(i, 1);
             }
             requestAnimationFrame(loop);
         }
         loop();
     }
-
 </script>
 </body>
 </html>
